@@ -2,12 +2,19 @@ const express = require("express");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
 const flash = require("connect-flash");
+const { rateLimit } = require("express-rate-limit");
 const passport = require("../config/passportStrategy");
 const userController = require("../controller/userController");
 const adminRoutes = require("./adminRoutes");
 const employeeRoutes = require("./employeeRoutes");
 
 const Router = express.Router();
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  message: "Too many attempts. Try again in 15 minutes.",
+});
 
 Router.use(
   session({
@@ -54,10 +61,11 @@ Router.get("/signup", (req, res) => {
   res.render("signupPage", { errorMessage: "" });
 });
 
-Router.post("/signup", userController.Signup);
+Router.post("/signup", authLimiter, userController.Signup);
 
 Router.post(
   "/login",
+  authLimiter,
   passport.authenticate("local", {
     successRedirect: "/",
     failureRedirect: "/login",
