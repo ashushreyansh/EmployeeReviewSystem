@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Departments and Roles</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <h1>Departments and Roles</h1>
+    <p><a href="/admin">Back to admin page</a></p>
+
+    <% if (errorMessage.length > 0) { %>
+    <p style="color: #c62828" role="alert"><%= errorMessage[0] %></p>
+    <% } %>
+
+    <% if (newInvite) { %>
+    <div class="container" role="status">
+      <p>Invite code for <strong><%= newInvite.email %></strong>:</p>
+      <p><code><%= newInvite.code %></code></p>
+      <p>Copy it now. It works once and expires in <%= newInvite.days %> days.</p>
+    </div>
+    <% } %>
+
+    <div class="container">
+      <h2>Add department</h2>
+      <form action="/admin/departments" method="post">
+        <label for="name">Name:</label>
+        <input type="text" id="name" name="name" required />
+        <button type="submit">Add</button>
+      </form>
+    </div>
+
+    <div class="container">
+      <h2>Invite someone</h2>
+      <form action="/admin/invites" method="post">
+        <label for="email">Email:</label>
+        <input type="email" id="email" name="email" required />
+        <label for="inviteRole">Role:</label>
+        <select id="inviteRole" name="role">
+          <% roles.forEach((role) => { %>
+          <option value="<%= role %>"><%= role %></option>
+          <% }) %>
+        </select>
+        <label for="inviteDepartment">Department:</label>
+        <select id="inviteDepartment" name="department">
+          <option value="">None</option>
+          <% departments.forEach((d) => { %>
+          <option value="<%= d._id %>"><%= d.name %></option>
+          <% }) %>
+        </select>
+        <button type="submit">Create invite code</button>
+      </form>
+    </div>
+
+    <% if (invites.length > 0) { %>
+    <h2>Unused invites</h2>
+    <table>
+      <tr><th>Email</th><th>Role</th><th>Department</th><th></th></tr>
+      <% invites.forEach((invite) => { %>
+      <tr>
+        <td><%= invite.email %></td>
+        <td><%= invite.role %></td>
+        <td><%= invite.department ? invite.department.name : "None" %></td>
+        <td>
+          <form action="/admin/invites/<%= invite._id %>/cancel" method="post">
+            <button type="submit">Cancel</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+    <% } %>
+
+    <h2>People</h2>
+    <table>
+      <tr><th>Name</th><th>Email</th><th>Role and department</th></tr>
+      <% users.forEach((person) => { %>
+      <tr>
+        <td><%= person.username %></td>
+        <td><%= person.email %></td>
+        <td>
+          <form action="/admin/assign" method="post">
+            <input type="hidden" name="userId" value="<%= person._id %>" />
+            <select name="role" aria-label="Role for <%= person.username %>">
+              <% roles.forEach((role) => { %>
+              <option value="<%= role %>" <%= person.role === role ? "selected" : "" %>><%= role %></option>
+              <% }) %>
+            </select>
+            <select name="department" aria-label="Department for <%= person.username %>">
+              <option value="">No department</option>
+              <% departments.forEach((d) => { %>
+              <option value="<%= d._id %>" <%= person.department && person.department.id === d.id ? "selected" : "" %>><%= d.name %></option>
+              <% }) %>
+            </select>
+            <button type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+      <% }) %>
+    </table>
+  </body>
+</html>

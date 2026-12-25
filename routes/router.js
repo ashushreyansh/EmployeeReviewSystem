@@ -8,6 +8,7 @@ const userController = require("../controller/userController");
 const adminRoutes = require("./adminRoutes");
 const employeeRoutes = require("./employeeRoutes");
 const accountRoutes = require("./accountRoutes");
+const departmentRoutes = require("./departmentRoutes");
 
 const Router = express.Router();
 
@@ -43,7 +44,7 @@ Router.use((req, res, next) => {
 Router.get("/", (req, res) => {
   if (req.isAuthenticated()) {
     if (req.user.role === "admin") return res.redirect("/admin");
-    if (req.user.role === "employee") return res.redirect("/employee");
+    return res.redirect("/employee");
   }
   res.redirect("/login");
 });
@@ -51,6 +52,7 @@ Router.get("/", (req, res) => {
 Router.use("/", adminRoutes);
 Router.use("/", employeeRoutes);
 Router.use("/", accountRoutes);
+Router.use("/", departmentRoutes);
 
 Router.get("/login", (req, res) => {
   res.render("loginPage", {
@@ -81,7 +83,5 @@ Router.get("/logout", (req, res, next) => {
     res.redirect("/login");
   });
 });
-
-
 
 module.exports = Router;

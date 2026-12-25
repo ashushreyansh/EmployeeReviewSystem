@@ -5,7 +5,8 @@ const PerformanceReview = require("../model/performanceReviewModel");
 const employeeRouter = express.Router();
 
 const isEmployee = (req, res, next) => {
-  if (req.isAuthenticated() && req.user.role === "employee") return next();
+  // Managers and HR also write reviews, so only admins are excluded
+  if (req.isAuthenticated() && req.user.role !== "admin") return next();
   res.redirect("/login");
 };
 
