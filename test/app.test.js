@@ -74,16 +74,33 @@ test("an employee added by an admin can log in", async () => {
   assert.strictEqual(res.headers.location, "/");
 });
 
-test("only the assigned reviewer can submit a review", async () => {
-  const send = async (user) => {
-    const { agent } = await login(user);
-    return agent
-      .post(`/submit-feedback/${review._id}`)
-      .type("form")
-      .send({ feedback: "Great work" });
-  };
+const form = (overrides = {}) => ({
+  rating_communication: "4",
+  rating_teamwork: "5",
+  rating_ownership: "3",
+  rating_quality: "4",
+  rating_delivery: "na",
+  feedback: "Great work",
+  ...overrides,
+});
 
-  assert.strictEqual((await send(other)).status, 404);
-  assert.strictEqual((await send(employee)).status, 302);
-  assert.strictEqual((await Review.findById(review._id)).status, "completed");
+const submit = async (user, body) => {
+  const { agent } = await login(user);
+  return agent.post(`/submit-feedback/${review._id}`).type("form").send(body);
+};
+
+test("a low rating needs a written example", async () => {
+  const res = await submit(employee, form({ rating_teamwork: "1" }));
+  assert.strictEqual(res.status, 400);
+  assert.match(res.text, /needs a written example/);
+});
+
+test("only the assigned reviewer can submit a review", async () => {
+  assert.strictEqual((await submit(other, form())).status, 404);
+  assert.strictEqual((await submit(employee, form())).status, 302);
+
+  const saved = await Review.findById(review._id);
+  assert.strictEqual(saved.status, "completed");
+  assert.strictEqual(saved.ratings.teamwork, 5);
+  assert.strictEqual(saved.ratings.delivery, undefined);
 });

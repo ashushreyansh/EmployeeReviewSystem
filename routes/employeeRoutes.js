@@ -1,5 +1,7 @@
 const express = require("express");
 const employeeController = require("../controller/employeeController");
+const { readReview } = require("../controller/reviewForm");
+const { COMPETENCIES } = require("../config/competencies");
 const PerformanceReview = require("../model/performanceReviewModel");
 
 const employeeRouter = express.Router();
@@ -32,25 +34,34 @@ employeeRouter.get("/employee", isEmployee, async (req, res, next) => {
   }
 });
 
+const findOwnReview = (req) =>
+  PerformanceReview.findOne(ownPendingReview(req)).populate(
+    "employee",
+    "username"
+  );
+
+const showForm = (req, res, review, error = "", values = {}) =>
+  res.render("feedbackForm", {
+    authenticated: true,
+    user: req.user,
+    review,
+    competencies: COMPETENCIES,
+    error,
+    values,
+  });
+
 employeeRouter.get(
   "/employee/feedback-form/:reviewId",
   isEmployee,
-  async (req, res) => {
+  async (req, res, next) => {
     try {
-      const review = await PerformanceReview.findOne(ownPendingReview(req))
-        .populate("employee", "username")
-        .populate("reviewer", "username");
-
-      if (!review) return res.status(404).send("Review not found");
-
-      res.render("feedbackForm", {
-        authenticated: true,
-        user: req.user,
-        review,
-      });
+      const review = await findOwnReview(req);
+      if (!review || !review.employee) {
+        return res.status(404).send("Review not found");
+      }
+      showForm(req, res, review);
     } catch (error) {
-      console.error(error);
-      res.redirect("/employee");
+      next(error);
     }
   }
 );
@@ -58,19 +69,27 @@ employeeRouter.get(
 employeeRouter.post(
   "/submit-feedback/:reviewId",
   isEmployee,
-  async (req, res) => {
+  async (req, res, next) => {
     try {
-      const review = await PerformanceReview.findOneAndUpdate(
-        ownPendingReview(req),
-        { feedback: req.body.feedback, status: "completed" }
-      );
+      const review = await findOwnReview(req);
+      if (!review || !review.employee) {
+        return res.status(404).send("Review not found");
+      }
 
-      if (!review) return res.status(404).send("Review not found");
+      const { ratings, feedback, error } = readReview(req.body);
+      if (error) {
+        res.status(400);
+        return showForm(req, res, review, error, req.body);
+      }
 
+      review.ratings = ratings;
+      review.feedback = feedback;
+      review.status = "completed";
+      review.submittedAt = new Date();
+      await review.save();
       res.redirect("/employee");
     } catch (error) {
-      console.error("Error updating feedback:", error);
-      res.status(500).send("Internal Server Error");
+      next(error);
     }
   }
 );

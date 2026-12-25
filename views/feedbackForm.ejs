@@ -1,29 +1,41 @@
-<!-- feedbackForm.ejs -->
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Feedback Form</title>
+    <title>Peer Review</title>
     <link rel="icon" href="/images/logo.png" type="image/x-icon" />
     <link rel="stylesheet" href="/css/styles.css" />
   </head>
   <body>
     <%- include("./navbar") %>
-    <h1>Feedback Form for <%= review.employee.username %></h1>
-    <div class="form-container">
-      <!-- You can add the feedback form fields here -->
+    <main>
+      <h2>Review for <%= review.employee.username %></h2>
+      <p>Rate only what you have seen. Your review is confidential: the employee does not see it, but managers and HR can.</p>
 
-      <!-- Example: -->
+      <% if (error) { %>
+      <p style="color: #c62828" role="alert"><%= error %></p>
+      <% } %>
+
       <form action="/submit-feedback/<%= review._id %>" method="post">
-        <label for="feedback">Feedback:</label>
-        <textarea id="feedback" name="feedback" rows="8" cols="100"></textarea>
-        <br />
-        <button type="submit">Submit Feedback</button>
-      </form>
-    </div>
+        <% competencies.forEach(({ key, name, levels }) => { %>
+        <% const field = "rating_" + key; %>
+        <label for="<%= field %>"><strong><%= name %></strong></label>
+        <select id="<%= field %>" name="<%= field %>" required>
+          <option value="">Choose a rating</option>
+          <% levels.forEach((text, i) => { %>
+          <option value="<%= i + 1 %>" <%= values[field] === String(i + 1) ? "selected" : "" %>><%= i + 1 %> - <%= text %></option>
+          <% }) %>
+          <option value="na" <%= values[field] === "na" ? "selected" : "" %>>Not observed</option>
+        </select>
+        <% }) %>
 
-    <!-- Add more content as needed -->
+        <label for="feedback">Remarks (an example is required for a 1 or 2)</label>
+        <textarea id="feedback" name="feedback" rows="6" maxlength="2000"><%= values.feedback || "" %></textarea>
+
+        <button type="submit">Submit review</button>
+      </form>
+      <p><a href="/employee">Back to dashboard</a></p>
+    </main>
   </body>
 </html>
