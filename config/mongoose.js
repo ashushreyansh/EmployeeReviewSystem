@@ -1,22 +1,19 @@
 const mongoose = require("mongoose");
 
-const uri =
-  "mongodb+srv://ashushreyansh:zAgOaE1yR0iYLDiL@employeereviewsystem.wpuyz3o.mongodb.net/ERS";
-const options = {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-};
+const uri = process.env.MONGODB_URI;
 
-mongoose.connect(uri, options);
+if (!uri) {
+  throw new Error("MONGODB_URI is not set.");
+}
 
-const db = mongoose.connection;
-
-db.once("open", () => {
-  console.log("Connected to MongoDB Cloud");
+mongoose.connection.once("open", () => {
+  console.log("Connected to MongoDB");
 });
 
-db.on("error", (err) => {
-  console.error(`MongoDB connection error: ${err}`);
+mongoose.connection.on("error", (err) => {
+  console.error("MongoDB connection error:", err.message);
 });
+
+mongoose.connect(uri).catch(() => process.exit(1));
 
 module.exports = mongoose;

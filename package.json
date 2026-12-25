@@ -4,10 +4,12 @@
   "description": "Employees review system as a web application",
   "main": "index.js",
   "scripts": {
-  "start": "node --env-file-if-exists=.env index.js",
-  "dev": "nodemon --env-file-if-exists=.env index.js"
+    "start": "node --env-file-if-exists=.env index.js",
+    "dev": "nodemon --env-file-if-exists=.env index.js"
   },
-  "engines": { "node": "24.x" },
+  "engines": {
+    "node": "24.x"
+  },
   "author": "Shreyansh Chaurasia",
   "license": "ISC",
   "dependencies": {
