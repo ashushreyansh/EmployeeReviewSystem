@@ -1,4 +1,5 @@
 # Employee Review System
+![Tests](https://github.com/ashushreyansh/EmployeeReviewSystem/actions/workflows/test.yml/badge.svg)
 
 A web app where admins manage employees and assign performance reviews, and employees write and receive feedback.
 
