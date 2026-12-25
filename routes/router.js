@@ -4,17 +4,21 @@ const userController = require("../controller/userController");
 const session = require("express-session");
 const passport = require("../config/passportStrategy");
 const flash = require("connect-flash");
-const FileStore = require("session-file-store")(session);
+const MongoStore = require("connect-mongo");
 const adminRoutes = require("./adminRoutes");
 const employeeRoutes = require("./employeeRoutes");
 
 Router.use(
   session({
-    secret: "your-secret-key",
+    secret: process.env.SESSION_SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    store: MongoStore.create({ mongoUrl: process.env.MONGODB_URI }),
     cookie: {
       maxAge: 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: "auto",
     },
   })
 );
@@ -79,7 +83,7 @@ Router.post(
   })
 );
 
-Router.get("/logout", (req, res) => {
+Router.get("/logout", (req, res, next) => {
   req.logout(function (err) {
     if (err) {
       return next(err);
