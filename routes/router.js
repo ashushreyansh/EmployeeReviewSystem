@@ -7,6 +7,7 @@ const passport = require("../config/passportStrategy");
 const userController = require("../controller/userController");
 const adminRoutes = require("./adminRoutes");
 const employeeRoutes = require("./employeeRoutes");
+const accountRoutes = require("./accountRoutes");
 
 const Router = express.Router();
 
@@ -49,6 +50,7 @@ Router.get("/", (req, res) => {
 
 Router.use("/", adminRoutes);
 Router.use("/", employeeRoutes);
+Router.use("/", accountRoutes);
 
 Router.get("/login", (req, res) => {
   res.render("loginPage", {
@@ -79,5 +81,7 @@ Router.get("/logout", (req, res, next) => {
     res.redirect("/login");
   });
 });
+
+
 
 module.exports = Router;
