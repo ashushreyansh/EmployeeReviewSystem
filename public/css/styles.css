@@ -1,146 +1,114 @@
-* {
-    margin: 0;
-    box-sizing: border-box;
-    font-family: Arial, Helvetica, sans-serif;
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: system-ui, Arial, sans-serif;
+  background: #f4f5f7;
+  color: #222;
+  line-height: 1.5;
 }
+
+h1, h2 { text-align: center; margin: 24px 16px 16px; }
+h1 { font-size: clamp(1.4rem, 5vw, 2rem); }
+p { text-align: center; margin: 12px 16px; }
+a { color: #1d5fbf; }
 
 .navbar {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    text-align: center;
-    background-color: bisque;
-    padding: 10px 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: bisque;
 }
-
-.logoContainer {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
 .logo {
-    background-image: url("../images/logo.png");
-    height: 50px;
-    width: 200px;
-    background-size: contain;
-    background-repeat: no-repeat;
+  width: 160px;
+  height: 40px;
+  background: url("../images/logo.png") no-repeat center / contain;
 }
-
 .menuList {
-    list-style: none;
-    font-size: 22px;
-}
-
-.menuList li {
-    display: inline;
-    margin: 0 0 0 10px;
-    text-transform: uppercase;
-}
-
-.container {
-    max-width: 400px;
-    margin: 50px auto;
-    background-color: #fff;
-    padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-}
-
-h2 {
-    text-align: center;
-}
-
-form {
-    display: flex;
-    flex-direction: column;
-}
-
-label {
-    margin-bottom: 8px;
-}
-
-input,
-select {
-    padding: 10px;
-    margin-bottom: 15px;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    box-sizing: border-box;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
 }
 
 button {
-    background-color: #4caf50;
-    color: white;
-    padding: 15px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 16px;
+  min-height: 42px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #2e7d32;
+  color: #fff;
+  font-size: 1rem;
+  cursor: pointer;
+}
+button:hover { background: #256628; }
+
+body > div:not([class]):not([id]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 16px;
 }
 
-button:hover {
-    background-color: #45a049;
+.container,
+.containerReview,
+main,
+body > form {
+  width: min(100% - 32px, 600px);
+  margin: 24px auto;
 }
-
-p {
-    text-align: center;
-    margin-top: 15px;
+.containerReview { width: min(100% - 32px, 1000px); text-align: center; }
+.container,
+body > form,
+.form-container form {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
 }
+.form-container form { width: min(100% - 32px, 600px); margin: 0 auto; }
 
-a {
-    color: #3498db;
-    text-decoration: none
+form { display: flex; flex-direction: column; }
+label { margin-bottom: 6px; text-align: left; }
+input, select, textarea {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
 }
 
 table {
-    width: 80%;
-    margin: 20px auto;
-    border-collapse: collapse;
+  width: min(100% - 32px, 1000px);
+  margin: 20px auto;
+  border-collapse: collapse;
+  background: #fff;
 }
+th, td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+th { background: #eee; }
 
-th,
-td {
-    padding: 12px;
-    text-align: left;
-    border: 1px solid #ddd;
+.card {
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
 }
+.feedback { white-space: pre-wrap; }
 
-th {
-    background-color: #f2f2f2;
-}
-
-tbody tr:hover {
-    background-color: #f5f5f5;
-}
-
-.add-employee-form-container {
-    margin: 20px auto;
-    text-align: center;
-}
-
+.add-employee-form-container { margin: 20px auto; text-align: center; }
 #addEmployeeForm {
-    display: none;
-    margin-top: 20px;
-    max-width: 400px;
-    /* Set a maximum width for the form */
-    margin-left: auto;
-    margin-right: auto;
-    text-align: left;
+  display: none;
+  width: min(100% - 32px, 400px);
+  margin: 16px auto;
+  text-align: left;
 }
 
-#addEmployeeForm label {
-    display: block;
-    margin-bottom: 8px;
-}
-
-#addEmployeeForm input {
-    width: 100%;
-    padding: 8px;
-    margin-bottom: 16px;
-    box-sizing: border-box;
-}
-
-.hidden {
-    display: none;
+@media (max-width: 700px) {
+  table { display: block; overflow-x: auto; }
 }
