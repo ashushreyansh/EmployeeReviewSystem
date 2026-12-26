@@ -2,10 +2,10 @@ const express = require("express");
 const { COMPETENCIES } = require("../config/competencies");
 const PerformanceReview = require("../model/performanceReviewModel");
 const User = require("../model/userModel");
+const { checkReview } = require("../controller/fairness");
 
 const reviewRouter = express.Router();
 const HR_STATUS = "under HR discussion";
-const FLAG_GAP = 1.5;
 
 const ACTIONS = {
   manager: {
@@ -57,23 +57,6 @@ const canDecide = async (review, user) => {
   return review.status === "completed" && !(await hasEligibleManager(review));
 };
 
-// Competencies where this score is far from the other reviewers' average
-const unusualScores = async (review) => {
-  const others = await PerformanceReview.find({
-    _id: { $ne: review._id },
-    employee: review.employee._id,
-    status: { $in: ["completed", "finalized"] },
-  });
-
-  return COMPETENCIES.filter(({ key }) => {
-    const scores = others.map((o) => o.ratings?.[key]).filter(Boolean);
-    const score = review.ratings?.[key];
-    if (!score || scores.length < 2) return false;
-    const average = scores.reduce((a, b) => a + b, 0) / scores.length;
-    return Math.abs(score - average) >= FLAG_GAP;
-  }).map(({ name }) => name);
-};
-
 // Submitted reviews are locked, so admins cannot rewrite them
 reviewRouter.use(
   "/admin/update-performance-review/:id",
@@ -99,7 +82,7 @@ reviewRouter.get(
     const queue = [];
     for (const review of reviews) {
       if (await canDecide(review, req.user)) {
-        queue.push({ review, flags: await unusualScores(review) });
+        queue.push({ review, ...(await checkReview(review)) });
       }
     }
 

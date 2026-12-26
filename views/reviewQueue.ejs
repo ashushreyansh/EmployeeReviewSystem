@@ -20,7 +20,7 @@
       <p>Nothing to review.</p>
       <% } %>
 
-      <% queue.forEach(({ review, flags }) => { %>
+      <% queue.forEach(({ review, flags, confidence }) => { %>
       <section class="card">
         <h3><%= review.employee.username %>, reviewed by <%= review.reviewer.username %></h3>
         <% if (review.status !== "completed") { %>
@@ -34,8 +34,16 @@
         </ul>
         <p style="white-space: pre-wrap"><%= review.feedback || "No remarks." %></p>
 
+        <p>Confidence in this employee's scores: <strong><%= confidence %></strong></p>
         <% if (flags.length > 0) { %>
-        <p style="color: #b45309">Differs a lot from other reviewers: <%= flags.join(", ") %></p>
+        <div style="color: #b45309">
+          <p>Worth a second look:</p>
+          <ul style="list-style-position: inside">
+            <% flags.forEach((flag) => { %>
+            <li><%= flag %></li>
+            <% }) %>
+          </ul>
+        </div>
         <% } %>
 
         <% review.history.forEach((entry) => { %>
