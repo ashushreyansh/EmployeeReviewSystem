@@ -5,10 +5,25 @@ const WINDOW = 20;
 const MINIMUM = 4;
 const COPIED_WORDS = 6;
 
-const recentReviews = (employeeId) =>
-  PerformanceReview.find({ employee: employeeId, status: "finalized" })
-    .sort({ submittedAt: -1 })
-    .limit(WINDOW);
+// The latest finalized review from each reviewer, newest first, so that one
+// person cannot fill the minimum alone. Self-reviews are ignored.
+const recentReviews = async (employeeId) => {
+  const reviews = await PerformanceReview.find({
+    employee: employeeId,
+    reviewer: { $ne: employeeId },
+    status: "finalized",
+  }).sort({ submittedAt: -1 });
+
+  const seen = new Set();
+  return reviews
+    .filter((review) => {
+      const reviewer = String(review.reviewer);
+      if (seen.has(reviewer)) return false;
+      seen.add(reviewer);
+      return true;
+    })
+    .slice(0, WINDOW);
+};
 
 // A score is shown only when enough reviewers rated that competency
 const scores = (reviews) =>

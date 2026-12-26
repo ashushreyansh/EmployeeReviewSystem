@@ -32,6 +32,22 @@ app.use((req, res, next) => {
 // extended: false stops form fields being turned into query objects
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
+
+// Nobody can be assigned to review themselves
+app.post(
+  [
+    "/admin/add-performance-review-form",
+    "/admin/update-performance-review/:id",
+  ],
+  (req, res, next) => {
+    const { employeeId, reviewerId } = req.body || {};
+    if (employeeId && employeeId === reviewerId) {
+      return res.status(400).send("An employee cannot review themselves.");
+    }
+    next();
+  }
+);
+
 app.use("/", Router);
 // Uses the session and login that Router sets up
 app.use("/", summaryRoutes);
