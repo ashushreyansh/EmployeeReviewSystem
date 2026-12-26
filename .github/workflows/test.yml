@@ -19,3 +19,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  production:
+    needs: test
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://employeereviewsystem-xskd.onrender.com/
+    steps:
+      - run: echo "Tests passed. Render deploys this commit."
