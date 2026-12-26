@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Review Queue</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>Reviews waiting for you</h2>
+
+      <% if (errorMessage.length > 0) { %>
+      <p style="color: #c62828" role="alert"><%= errorMessage[0] %></p>
+      <% } %>
+
+      <% if (queue.length === 0) { %>
+      <p>Nothing to review.</p>
+      <% } %>
+
+      <% queue.forEach(({ review, flags }) => { %>
+      <section class="card">
+        <h3><%= review.employee.username %>, reviewed by <%= review.reviewer.username %></h3>
+        <% if (review.status !== "completed") { %>
+        <p><strong>Under HR discussion</strong></p>
+        <% } %>
+
+        <ul style="list-style: none">
+          <% competencies.forEach(({ key, name }) => { %>
+          <li><%= name %>: <%= review.ratings?.[key] ?? "Not observed" %></li>
+          <% }) %>
+        </ul>
+        <p style="white-space: pre-wrap"><%= review.feedback || "No remarks." %></p>
+
+        <% if (flags.length > 0) { %>
+        <p style="color: #b45309">Differs a lot from other reviewers: <%= flags.join(", ") %></p>
+        <% } %>
+
+        <% review.history.forEach((entry) => { %>
+        <p><%= entry.by ? entry.by.username : "Former user" %> chose <%= entry.action %><%= entry.note ? ": " + entry.note : "" %></p>
+        <% }) %>
+
+        <form action="/reviews/<%= review._id %>/decide" method="post">
+          <label for="note-<%= review._id %>">Reason (required unless approving)</label>
+          <textarea id="note-<%= review._id %>" name="note" rows="2" maxlength="1000"></textarea>
+          <% actions.forEach((action) => { %>
+          <button type="submit" name="action" value="<%= action %>" style="margin-bottom: 8px; text-transform: capitalize"><%= action %></button>
+          <% }) %>
+        </form>
+      </section>
+      <% }) %>
+    </main>
+  </body>
+</html>

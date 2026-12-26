@@ -9,6 +9,7 @@ const adminRoutes = require("./adminRoutes");
 const employeeRoutes = require("./employeeRoutes");
 const accountRoutes = require("./accountRoutes");
 const departmentRoutes = require("./departmentRoutes");
+const reviewRoutes = require("./reviewRoutes");
 
 const Router = express.Router();
 
@@ -49,6 +50,8 @@ Router.get("/", (req, res) => {
   res.redirect("/login");
 });
 
+// Comes before adminRoutes so that its edit lock applies first
+Router.use("/", reviewRoutes);
 Router.use("/", adminRoutes);
 Router.use("/", employeeRoutes);
 Router.use("/", accountRoutes);

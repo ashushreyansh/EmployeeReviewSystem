@@ -17,21 +17,26 @@
       <p style="color: #c62828" role="alert"><%= error %></p>
       <% } %>
 
+      <% if (review.returnNote) { %>
+      <p><strong>Returned to you:</strong> <%= review.returnNote %></p>
+      <% } %>
+
       <form action="/submit-feedback/<%= review._id %>" method="post">
         <% competencies.forEach(({ key, name, levels }) => { %>
         <% const field = "rating_" + key; %>
+        <% const picked = values[field] ?? String(review.ratings?.[key] ?? ""); %>
         <label for="<%= field %>"><strong><%= name %></strong></label>
         <select id="<%= field %>" name="<%= field %>" required>
           <option value="">Choose a rating</option>
           <% levels.forEach((text, i) => { %>
-          <option value="<%= i + 1 %>" <%= values[field] === String(i + 1) ? "selected" : "" %>><%= i + 1 %> - <%= text %></option>
+          <option value="<%= i + 1 %>" <%= picked === String(i + 1) ? "selected" : "" %>><%= i + 1 %> - <%= text %></option>
           <% }) %>
-          <option value="na" <%= values[field] === "na" ? "selected" : "" %>>Not observed</option>
+          <option value="na" <%= picked === "na" ? "selected" : "" %>>Not observed</option>
         </select>
         <% }) %>
 
         <label for="feedback">Remarks (an example is required for a 1 or 2)</label>
-        <textarea id="feedback" name="feedback" rows="6" maxlength="2000"><%= values.feedback || "" %></textarea>
+        <textarea id="feedback" name="feedback" rows="6" maxlength="2000"><%= values.feedback ?? review.feedback ?? "" %></textarea>
 
         <button type="submit">Submit review</button>
       </form>

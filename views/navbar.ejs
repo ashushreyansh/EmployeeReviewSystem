@@ -6,6 +6,9 @@
     <% } else { %>
     <li><a href="/logout">Logout</a></li>
     <li><a href="/account/password">Change password</a></li>
+    <% if (user.role === "manager" || user.role === "hr") { %>
+    <li><a href="/reviews/queue">Review queue</a></li>
+    <% } %>
     <li>Hi, <%= user.username %></li>
     <% } %>
   </ul>
