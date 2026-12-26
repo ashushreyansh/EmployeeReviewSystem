@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Team goals</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>Team goals</h2>
+      <% if (errorMessage.length > 0) { %>
+      <p style="color: #c62828" role="alert"><%= errorMessage[0] %></p>
+      <% } %>
+      <% if (plans.length === 0) { %>
+      <p>Nothing to check.</p>
+      <% } %>
+      <% plans.forEach((plan) => { %>
+      <section class="card">
+        <h3><%= plan.employee.username %>, <%= plan.quarter %>: <%= plan.status %></h3>
+        <form action="/goals/team/<%= plan._id %>" method="post">
+          <% plan.goals.forEach((goal, i) => { %>
+          <p><strong><%= goal.title %></strong> (<%= goal.weight %>%)<br /><%= goal.target %></p>
+          <% if (plan.status === "approved") { %>
+          <p><%= goal.evidence || "No evidence yet." %><br />Employee says: <%= goal.selfScore == null ? "not reported" : goal.selfScore + "%" %></p>
+          <label>Your score %<input type="number" name="score_<%= i %>" min="0" max="100" value="<%= goal.selfScore ?? '' %>" /></label>
+          <label><input type="checkbox" name="blocked_<%= i %>" style="width: auto" /> Blocked by something outside their control</label>
+          <label>Reason (needed if blocked or different)<input type="text" name="note_<%= i %>" maxlength="500" /></label>
+          <% } %>
+          <% }) %>
+          <label>Reason for returning<input type="text" name="reason" maxlength="500" /></label>
+          <% if (plan.status === "submitted") { %>
+          <button type="submit" name="action" value="approve" style="margin-bottom: 8px">Approve goals</button>
+          <% } else { %>
+          <button type="submit" name="action" value="score" style="margin-bottom: 8px">Confirm scores</button>
+          <% } %>
+          <button type="submit" name="action" value="return">Return to employee</button>
+        </form>
+      </section>
+      <% }) %>
+    </main>
+  </body>
+</html>

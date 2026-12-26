@@ -4,28 +4,16 @@
     <% if (!authenticated) { %>
     <li><a href="/login">Login</a></li>
     <% } else { %>
-    <li><a href="/logout">Logout</a></li><nav class="navbar">
-  <div class="logo"></div>
-  <ul class="menuList">
-    <% if (!authenticated) { %>
-    <li><a href="/login">Login</a></li>
-    <% } else { %>
     <li><a href="/logout">Logout</a></li>
     <li><a href="/account/password">Change password</a></li>
     <% if (user.role !== "admin") { %>
     <li><a href="/my-results">My results</a></li>
+    <li><a href="/goals">My goals</a></li>
     <% } %>
     <% if (user.role === "manager" || user.role === "hr") { %>
     <li><a href="/reviews/queue">Review queue</a></li>
     <li><a href="/summaries">Summaries</a></li>
-    <% } %>
-    <li>Hi, <%= user.username %></li>
-    <% } %>
-  </ul>
-</nav>
-    <li><a href="/account/password">Change password</a></li>
-    <% if (user.role === "manager" || user.role === "hr") { %>
-    <li><a href="/reviews/queue">Review queue</a></li>
+    <li><a href="/goals/team">Team goals</a></li>
     <% } %>
     <li>Hi, <%= user.username %></li>
     <% } %>

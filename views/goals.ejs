@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My goals</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>My goals</h2>
+      <% if (errorMessage.length > 0) { %>
+      <p style="color: #c62828" role="alert"><%= errorMessage[0] %></p>
+      <% } %>
+      <% plans.forEach((plan) => { %>
+      <section class="card">
+        <h3><%= plan.quarter %>: <%= plan.status %></h3>
+        <% if (plan.returnNote) { %>
+        <p><strong>Returned:</strong> <%= plan.returnNote %></p>
+        <% } %>
+
+        <% if (plan.status === "draft" && plan.quarter === quarter) { %>
+        <form action="/goals" method="post">
+          <p>Add 3 to 5 goals. Weights must add up to 100.</p>
+          <% for (let i = 0; i < rows; i++) { %>
+          <% const goal = plan.goals[i] || {}; %>
+          <label>Goal <%= i + 1 %><input type="text" name="title_<%= i %>" maxlength="200" value="<%= goal.title || '' %>" /></label>
+          <label>How it will be measured<input type="text" name="target_<%= i %>" maxlength="500" value="<%= goal.target || '' %>" /></label>
+          <label>Weight %<input type="number" name="weight_<%= i %>" min="0" max="100" value="<%= goal.weight || '' %>" /></label>
+          <% } %>
+          <button type="submit" name="action" value="save" style="margin-bottom: 8px">Save draft</button>
+          <button type="submit" name="action" value="submit">Send for approval</button>
+        </form>
+
+        <% } else if (plan.status === "approved") { %>
+        <form action="/goals/<%= plan._id %>/report" method="post">
+          <% plan.goals.forEach((goal, i) => { %>
+          <p><strong><%= goal.title %></strong> (<%= goal.weight %>%)<br /><%= goal.target %></p>
+          <label>Progress and evidence<textarea name="evidence_<%= i %>" rows="3" maxlength="1000"><%= goal.evidence || "" %></textarea></label>
+          <label>Completed %<input type="number" name="self_<%= i %>" min="0" max="100" value="<%= goal.selfScore ?? '' %>" /></label>
+          <% }) %>
+          <button type="submit">Save progress</button>
+        </form>
+
+        <% } else { %>
+        <% if (plan.status === "scored") { %>
+        <p>Quarter result: <strong><%= plan.result == null ? "Not scored" : plan.result + "%" %></strong></p>
+        <% } %>
+        <% plan.goals.forEach((goal) => { %>
+        <p><strong><%= goal.title %></strong> (<%= goal.weight %>%)<br /><%= goal.target %></p>
+        <% if (plan.status === "scored") { %>
+        <p><%= goal.blocked ? "Blocked" : goal.score + "%" %><%= goal.note ? ": " + goal.note : "" %></p>
+        <% } %>
+        <% }) %>
+        <% } %>
+      </section>
+      <% }) %>
+    </main>
+  </body>
+</html>

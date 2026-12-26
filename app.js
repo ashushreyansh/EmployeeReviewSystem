@@ -4,6 +4,7 @@ const path = require("path");
 require("./config/mongoose");
 const Router = require("./routes/router");
 const summaryRoutes = require("./routes/summaryRoutes");
+const goalRoutes = require("./routes/goalRoutes");
 
 const app = express();
 
@@ -51,5 +52,6 @@ app.post(
 app.use("/", Router);
 // Uses the session and login that Router sets up
 app.use("/", summaryRoutes);
+app.use("/", goalRoutes);
 
 module.exports = app;
