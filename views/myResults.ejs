@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Results</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>My results</h2>
+      <% if (summaries.length === 0) { %>
+      <p>No summary has been published yet.</p>
+      <% } else { %>
+      <% const latest = summaries[summaries.length - 1]; %>
+      <p>Published <%= latest.createdAt.toDateString() %></p>
+
+      <h3>Remarks</h3>
+      <div class="card" style="white-space: pre-wrap"><%= latest.remarks %></div>
+
+      <h3>Scores out of 5</h3>
+      <table>
+        <tr><th>Competency</th><th>Average</th><th>Range</th></tr>
+        <% latest.competencies.forEach((c) => { %>
+        <tr><td><%= c.name %></td><td><%= c.average %></td><td><%= c.low %> to <%= c.high %></td></tr>
+        <% }) %>
+      </table>
+
+      <div style="position: relative; height: 340px">
+        <canvas id="radar" role="img" aria-label="Radar chart of the average scores in the table above"></canvas>
+      </div>
+      <% if (summaries.length > 1) { %>
+      <h3>Progress</h3>
+      <div style="position: relative; height: 300px">
+        <canvas id="progress" role="img" aria-label="Line chart of average scores over time"></canvas>
+      </div>
+      <% } %>
+
+      <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+      <script id="summaries-data" type="application/json"><%- JSON.stringify(summaries).replace(/</g, "\\u003c") %></script>
+      <script>
+        const summaries = JSON.parse(document.getElementById("summaries-data").textContent);
+        const latest = summaries[summaries.length - 1];
+        const base = { responsive: true, maintainAspectRatio: false };
+
+        new Chart(document.getElementById("radar"), {
+          type: "radar",
+          data: {
+            labels: latest.competencies.map((c) => c.name),
+            datasets: [{ label: "Peer average", data: latest.competencies.map((c) => c.average) }],
+          },
+          options: { ...base, scales: { r: { min: 0, max: 5, ticks: { stepSize: 1 } } } },
+        });
+
+        if (summaries.length > 1) {
+          const names = new Map(
+            summaries.flatMap((s) => s.competencies.map((c) => [c.key, c.name]))
+          );
+          new Chart(document.getElementById("progress"), {
+            type: "line",
+            data: {
+              labels: summaries.map((s) => new Date(s.createdAt).toLocaleDateString()),
+              datasets: [...names].map(([key, label]) => ({
+                label,
+                data: summaries.map(
+                  (s) => s.competencies.find((c) => c.key === key)?.average ?? null
+                ),
+              })),
+            },
+            options: { ...base, scales: { y: { min: 1, max: 5 } } },
+          });
+        }
+      </script>
+      <% } %>
+    </main>
+  </body>
+</html>

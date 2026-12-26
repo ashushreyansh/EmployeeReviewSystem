@@ -3,6 +3,7 @@ const helmet = require("helmet");
 const path = require("path");
 require("./config/mongoose");
 const Router = require("./routes/router");
+const summaryRoutes = require("./routes/summaryRoutes");
 
 const app = express();
 
@@ -32,5 +33,7 @@ app.use((req, res, next) => {
 app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 app.use("/", Router);
+// Uses the session and login that Router sets up
+app.use("/", summaryRoutes);
 
 module.exports = app;

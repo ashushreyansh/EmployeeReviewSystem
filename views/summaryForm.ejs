@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Write Summary</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>Summary for <%= employee.username %></h2>
+      <% if (error) { %>
+      <p style="color: #c62828" role="alert"><%= error %></p>
+      <% } %>
+
+      <div class="card">
+        <% competencies.forEach((c) => { %>
+        <p><%= c.name %>: <%= c.average %> (range <%= c.low %> to <%= c.high %>)</p>
+        <% }) %>
+      </div>
+
+      <% reviews.forEach((review) => { %>
+      <div class="card" style="white-space: pre-wrap"><%= review.feedback || "No remarks." %></div>
+      <% }) %>
+
+      <form action="/summaries/<%= employee._id %>" method="post">
+        <label for="remarks">Remarks the employee will see</label>
+        <p>Use your own words. Include a point only if at least 2 reviewers raised it, and name no reviewer.</p>
+        <textarea id="remarks" name="remarks" rows="8" maxlength="3000" required><%= remarks %></textarea>
+        <button type="submit">Publish summary</button>
+      </form>
+      <p><a href="/summaries">Back</a></p>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Summaries</title>
+    <link rel="icon" href="/images/logo.png" type="image/x-icon" />
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <%- include("./navbar") %>
+    <main>
+      <h2>Summaries</h2>
+      <% if (people.length === 0) { %>
+      <p>No employees to summarise.</p>
+      <% } %>
+      <% people.forEach(({ employee, total, fresh, ready }) => { %>
+      <div class="card">
+        <p><strong><%= employee.username %></strong></p>
+        <p><%= total %> recent finalized reviews, <%= fresh %> new</p>
+        <% if (ready) { %>
+        <p><a href="/summaries/<%= employee._id %>">Write summary</a></p>
+        <% } else { %>
+        <p>Needs <%= minimum - fresh %> more new reviews.</p>
+        <% } %>
+      </div>
+      <% }) %>
+    </main>
+  </body>
+</html>

@@ -1,5 +1,3 @@
-<!-- adminPerformanceReviews.ejs -->
-
 <!DOCTYPE html>
 <html lang="en">
   <head>
@@ -22,7 +20,6 @@
           <tr>
             <th>Employee</th>
             <th>Reviewer</th>
-            <th>Feedback</th>
             <th>Status</th>
             <th>Actions</th>
           </tr>
@@ -32,14 +29,15 @@
           <tr>
             <td><%= review.employee.username %></td>
             <td><%= review.reviewer.username %></td>
-            <td><%= review.feedback %></td>
             <td><%= review.status %></td>
             <td>
+              <% if (review.status === "pending") { %>
               <button
                 onclick="location.href='/admin/update-performance-review/<%= review._id %>'"
               >
                 Update
               </button>
+              <% } %>
             </td>
           </tr>
           <% }) %>
